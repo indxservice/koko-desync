@@ -1,0 +1,129 @@
+--// Koko Desync v5 - Dynsync avec touche T
+
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "KokoDesync"
+ScreenGui.Enabled = true -- visible par défaut
+
+-- Main Frame
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 320, 0, 220)
+Main.Position = UDim2.new(0.5, -160, 0.5, -110)
+Main.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Main.BackgroundTransparency = 0.15
+Main.Active = true
+Main.Draggable = true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Thickness = 1
+Stroke.Transparency = 0.6
+Stroke.Color = Color3.fromRGB(200, 200, 200)
+
+-- Title
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, -50, 0, 45)
+Title.Position = UDim2.new(0, 20, 0, 10)
+Title.BackgroundTransparency = 1
+Title.Text = "Koko Desync"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 24
+Title.TextColor3 = Color3.fromRGB(30, 30, 30)
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Close Button
+local Close = Instance.new("TextButton", Main)
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -40, 0, 15)
+Close.Text = "✕"
+Close.BackgroundTransparency = 1
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 18
+Close.TextColor3 = Color3.fromRGB(120, 120, 120)
+
+Close.MouseButton1Click:Connect(function()
+	Main:TweenSize(UDim2.new(0,0,0,0), Enum.EasingDirection.Out, Enum.EasingStyle.Back, 0.25, true)
+	task.wait(0.25)
+	ScreenGui:Destroy()
+end)
+
+-- Toggle Desync Button
+local ToggleBg = Instance.new("TextButton", Main)
+ToggleBg.Size = UDim2.new(0, 140, 0, 45)
+ToggleBg.Position = UDim2.new(0.5, -70, 0.52, 0)
+ToggleBg.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+ToggleBg.Text = ""
+ToggleBg.AutoButtonColor = false
+Instance.new("UICorner", ToggleBg).CornerRadius = UDim.new(1, 0)
+
+local Toggle = Instance.new("Frame", ToggleBg)
+Toggle.Size = UDim2.new(0, 40, 0, 40)
+Toggle.Position = UDim2.new(0, 3, 0.5, -20)
+Toggle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", Toggle).CornerRadius = UDim.new(1, 0)
+
+local ToggleText = Instance.new("TextLabel", ToggleBg)
+ToggleText.Size = UDim2.new(1, 0, 1, 0)
+ToggleText.BackgroundTransparency = 1
+ToggleText.Text = "OFF"
+ToggleText.Font = Enum.Font.GothamBold
+ToggleText.TextSize = 16
+ToggleText.TextColor3 = Color3.fromRGB(120, 120, 120)
+
+local Status = Instance.new("TextLabel", Main)
+Status.Size = UDim2.new(1, 0, 0, 25)
+Status.Position = UDim2.new(0, 0, 0.9, 0)
+Status.BackgroundTransparency = 1
+Status.Text = "Status : OFF"
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 15
+Status.TextColor3 = Color3.fromRGB(80, 80, 80)
+
+-- Helper
+local function animate(obj, props)
+	for i,v in pairs(props) do
+		obj[i] = v
+	end
+end
+
+-- Desync Logic
+local desyncEnabled = false
+ToggleBg.MouseButton1Click:Connect(function()
+	desyncEnabled = not desyncEnabled
+	if desyncEnabled then
+		Raknet.desync(true)
+		Status.Text = "Status : ON"
+		ToggleText.Text = "ON"
+		animate(Toggle, {Position = UDim2.new(1, -43, 0.5, -20)})
+		animate(ToggleBg, {BackgroundColor3 = Color3.fromRGB(180, 220, 255)})
+	else
+		Raknet.desync(false)
+		Status.Text = "Status : OFF"
+		ToggleText.Text = "OFF"
+		animate(Toggle, {Position = UDim2.new(0, 3, 0.5, -20)})
+		animate(ToggleBg, {BackgroundColor3 = Color3.fromRGB(230, 230, 230)})
+	end
+end)
+
+-- Dynsync Keybind T
+local dynsyncEnabled = false
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode == Enum.KeyCode.T then
+		dynsyncEnabled = not dynsyncEnabled
+		Raknet.desync(dynsyncEnabled)
+		-- Optionnel : changer status pour dynsync
+		Status.Text = dynsyncEnabled and "Dynsync : ON" or "Dynsync : OFF"
+	end
+end)
+
+-- GUI Toggle Key P
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode == Enum.KeyCode.P then
+		ScreenGui.Enabled = not ScreenGui.Enabled
+	end
+end)
